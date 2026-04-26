@@ -1,0 +1,736 @@
+/* ================================================
+   STYLE.CSS — TaskFlow
+   Organisation du fichier :
+   1. Variables & reset global
+   2. Layout principal
+   3. Header
+   4. Formulaire
+   5. Boutons de complétion
+   6. Cartes de tâches
+   7. Barre de progression
+   8. Responsive (adaptation iPad/mobile)
+================================================ */
+
+
+/* ================================================
+   1. VARIABLES & RESET GLOBAL
+   Les variables CSS permettent de définir tes couleurs
+   et valeurs une seule fois en haut du fichier.
+   Si tu veux changer la couleur principale de toute
+   l'app, tu n'as qu'UNE ligne à modifier ici.
+================================================ */
+
+:root {
+  /*
+    :root cible l'élément racine de la page (= <html>).
+    C'est ici qu'on déclare les variables CSS globales.
+    Syntaxe : --nom-variable: valeur;
+    Utilisation ailleurs : color: var(--couleur-principale);
+  */
+
+  /* Couleurs principales */
+  --couleur-principale: #4f46e5;
+  /*
+    Violet/indigo principal — utilisé pour les boutons,
+    les accents et la barre de progression à 100%.
+    Format hexadécimal : #RRGGBB (rouge, vert, bleu en base 16)
+  */
+
+  --couleur-principale-hover: #4338ca;
+  /* Version plus foncée pour l'effet au survol (hover) */
+
+  --couleur-succes: #10b981;
+  /* Vert — tâche complète à 100% */
+
+  --couleur-warning: #f59e0b;
+  /* Orange — tâche à 50-75% */
+
+  --couleur-danger: #ef4444;
+  /* Rouge — bouton supprimer */
+
+  /* Couleurs neutres */
+  --couleur-fond: #f0f4f8;
+  /* Fond gris clair de la page */
+
+  --couleur-carte: #ffffff;
+  /* Fond blanc des cartes de tâches */
+
+  --couleur-texte: #1a1a2e;
+  /* Texte principal, presque noir */
+
+  --couleur-texte-secondaire: #6b7280;
+  /* Texte grisé pour les infos secondaires */
+
+  --couleur-bordure: #e5e7eb;
+  /* Bordures légères entre les éléments */
+
+  /* Espacements */
+  --padding-carte: 20px;
+  /*
+    Espace intérieur standard des cartes.
+    En utilisant une variable, tous les paddings
+    restent cohérents si tu veux les ajuster.
+  */
+
+  /* Effets */
+  --ombre-carte: 0 2px 12px rgba(0, 0, 0, 0.07);
+  /*
+    Ombre portée des cartes.
+    Format : offset-x offset-y flou couleur
+    rgba(0,0,0,0.07) = noir à 7% d'opacité = très subtil
+  */
+
+  --rayon-bordure: 12px;
+  /* Arrondi des coins — même valeur partout = cohérence visuelle */
+
+  --transition: all 0.2s ease;
+  /*
+    Animation des changements de style (hover, focus...).
+    0.2s = durée (200 millisecondes = rapide mais visible)
+    ease = accélération naturelle (démarre vite, finit doucement)
+  */
+}
+
+* {
+  /*
+    * (astérisque) = sélecteur universel = cible TOUS les éléments.
+    C'est le "reset" : on écrase les styles par défaut des navigateurs
+    qui varient entre Chrome, Firefox, Safari...
+    Chaque navigateur a ses propres marges par défaut — on repart de zéro.
+  */
+  margin: 0;
+  /* Supprime tous les espaces extérieurs par défaut */
+
+  padding: 0;
+  /* Supprime tous les espaces intérieurs par défaut */
+
+  box-sizing: border-box;
+  /*
+    Comportement des dimensions — TRÈS IMPORTANT.
+    Par défaut (content-box) : width=500px + padding=20px = 540px réels.
+    Avec border-box : width=500px inclut déjà le padding = 500px réels.
+    Beaucoup plus intuitif et prévisible pour calculer les tailles.
+  */
+
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  /*
+    Police de caractères pour toute l'app.
+    On liste plusieurs polices dans l'ordre de préférence :
+    1. Segoe UI = police Windows/Microsoft, très lisible
+    2. system-ui = police système de l'appareil (San Francisco sur iPad)
+    3. sans-serif = police générique de secours si aucune n'est disponible
+  */
+}
+
+
+/* ================================================
+   2. LAYOUT PRINCIPAL
+   Mise en page générale de la page et du conteneur.
+================================================ */
+
+body {
+  /*
+    <body> contient toute la page visible.
+    On l'utilise pour définir le fond et centrer l'app.
+  */
+  background-color: var(--couleur-fond);
+  /* Fond gris clair défini dans nos variables */
+
+  display: flex;
+  /*
+    Active Flexbox sur le body.
+    Le body devient un "conteneur flex" et ses enfants
+    directs (ici .app) deviennent des "éléments flex".
+  */
+
+  justify-content: center;
+  /*
+    Centre les enfants horizontalement.
+    justify-content gère l'axe principal (horizontal par défaut).
+  */
+
+  min-height: 100vh;
+  /*
+    vh = viewport height = hauteur de l'écran visible.
+    100vh = 100% de la hauteur de l'écran.
+    min-height (pas height) : la page peut grandir si le contenu est long.
+  */
+
+  padding: 0 0 60px 0;
+  /* Espace en bas de page pour ne pas coller au bord */
+}
+
+.app {
+  /*
+    Conteneur principal de toute l'application.
+    On le limite en largeur et on le centre.
+  */
+  width: 100%;
+  max-width: 680px;
+  /*
+    width: 100% = prend toute la largeur disponible
+    max-width: 680px = mais jamais plus de 680px.
+    Sur grand écran → 680px centré.
+    Sur iPad/mobile → 100% de l'écran.
+    C'est la technique standard pour les apps responsive.
+  */
+}
+
+
+/* ================================================
+   3. HEADER
+   En-tête avec le titre et le compteur de tâches.
+================================================ */
+
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  /*
+    Dégradé de couleur en fond du header.
+    linear-gradient(angle, couleur-départ, couleur-fin)
+    135deg = diagonal (haut-gauche vers bas-droite)
+    0% et 100% = positions de départ et fin du dégradé
+    Ce dégradé va du bleu-violet (#667eea) au violet foncé (#764ba2)
+  */
+
+  padding: 24px 28px;
+  /*
+    Raccourci padding avec 2 valeurs :
+    24px = haut et bas
+    28px = gauche et droite
+  */
+
+  color: white;
+  /* Tout le texte dans .header sera blanc */
+}
+
+.header-content {
+  display: flex;
+  /* Flexbox pour mettre le titre et le compteur côte à côte */
+
+  justify-content: space-between;
+  /*
+    Écarte les enfants aux deux extrémités.
+    Titre à gauche, compteur à droite.
+    L'espace libre est mis ENTRE eux.
+  */
+
+  align-items: center;
+  /*
+    Centre verticalement les enfants sur l'axe transversal.
+    Sans ça, titre (plus grand) et compteur seraient alignés en haut.
+  */
+}
+
+.header h1 {
+  /*
+    Cible le <h1> QUI EST DANS .header (pas n'importe quel h1).
+    C'est un sélecteur "descendant" : .header h1
+  */
+  font-size: 22px;
+  font-weight: 700;
+  /* 700 = gras (400 = normal, 300 = fin, 900 = extra-gras) */
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Espace de 10px entre l'icône et le texte "TaskFlow" */
+}
+
+.compteur {
+  background: rgba(255, 255, 255, 0.2);
+  /*
+    Fond blanc semi-transparent sur le dégradé.
+    rgba(rouge, vert, bleu, opacité)
+    0.2 = 20% d'opacité = très transparent = effet "verre"
+  */
+
+  padding: 6px 14px;
+  border-radius: 20px;
+  /* Très arrondi (20px > la moitié de la hauteur) = pilule */
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+
+/* ================================================
+   4. FORMULAIRE D'AJOUT
+   Zone de saisie des nouvelles tâches.
+================================================ */
+
+.main {
+  padding: 20px 16px;
+  /* Respiration autour du contenu principal */
+}
+
+.formulaire {
+  background: var(--couleur-carte);
+  border-radius: var(--rayon-bordure);
+  /* On utilise nos variables définies dans :root */
+
+  padding: var(--padding-carte);
+  box-shadow: var(--ombre-carte);
+
+  margin-bottom: 24px;
+  /* Espace sous le formulaire, avant la liste de tâches */
+
+  display: flex;
+  flex-direction: column;
+  /*
+    Flexbox en colonne : les .form-ligne s'empilent verticalement.
+    Par défaut Flexbox est en ligne (horizontal) — on inverse ici.
+  */
+
+  gap: 16px;
+  /* 16px entre chaque .form-ligne */
+}
+
+.form-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Espace entre le <label> et l'<input> dans chaque ligne */
+}
+
+.deux-colonnes {
+  /*
+    Classe additionnelle pour les lignes à 2 colonnes.
+    On change la direction : les enfants se mettent côte à côte.
+  */
+  flex-direction: row;
+  gap: 12px;
+}
+
+.form-groupe {
+  flex: 1;
+  /*
+    flex: 1 = "prends autant d'espace que les autres éléments flex".
+    Les deux .form-groupe dans .deux-colonnes auront exactement
+    la même largeur, peu importe le contenu.
+    C'est l'équivalent de width: 50% mais plus flexible.
+  */
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--couleur-texte-secondaire);
+  /* Texte grisé, plus petit que l'input */
+}
+
+input[type="text"],
+input[type="email"],
+input[type="datetime-local"] {
+  /*
+    On cible 3 types d'input en même temps avec des virgules.
+    input[type="text"] = sélecteur d'attribut :
+    cible les <input> dont l'attribut type vaut exactement "text".
+    Plus précis que juste "input" qui ciblerait aussi les boutons.
+  */
+
+  width: 100%;
+  /* L'input prend toute la largeur de son parent */
+
+  padding: 10px 14px;
+  border: 1.5px solid var(--couleur-bordure);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--couleur-texte);
+
+  transition: var(--transition);
+  /*
+    Utilise notre variable de transition définie dans :root.
+    L'animation s'appliquera aux changements de border-color (focus).
+  */
+
+  background: #fafafa;
+  /* Fond très légèrement grisé pour se distinguer du fond blanc */
+}
+
+input:focus {
+  /*
+    :focus = pseudo-classe = état quand l'élément est actif (cliqué dessus).
+    Quand l'utilisateur clique dans l'input pour taper.
+  */
+  outline: none;
+  /*
+    Supprime le contour bleu/orange par défaut du navigateur.
+    On le remplace par notre propre style ci-dessous.
+  */
+
+  border-color: var(--couleur-principale);
+  /* La bordure devient violette au focus */
+
+  background: white;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  /*
+    "Halo" autour de l'input au focus.
+    0 0 = pas d'offset (centré)
+    0 = pas de flou (net)
+    3px = épaisseur du halo
+    rgba(79,70,229,0.1) = notre violet à 10% d'opacité = très subtil
+  */
+}
+
+.btn-ajouter {
+  padding: 12px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  /* Même dégradé que le header pour la cohérence visuelle */
+
+  color: white;
+  border: none;
+  /*
+    Les boutons ont une bordure par défaut dans certains navigateurs.
+    On la supprime explicitement.
+  */
+
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  /*
+    cursor: pointer = la souris devient une main au survol.
+    Indique visuellement que l'élément est cliquable.
+    Sur iPad, pas d'effet (pas de souris) mais bonne pratique.
+  */
+
+  transition: var(--transition);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  /* Centre l'icône et le texte horizontalement dans le bouton */
+}
+
+.btn-ajouter:hover {
+  /*
+    :hover = pseudo-classe = état quand la souris survole l'élément.
+    Sur iPad, s'active au tap prolongé (comportement limité).
+  */
+  transform: translateY(-1px);
+  /*
+    Déplace le bouton de 1px vers le haut.
+    Combiné à la transition, ça donne un effet de "soulèvement".
+    transform ne perturbe pas la mise en page — les autres éléments
+    ne bougent pas.
+  */
+
+  box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+  /* Ombre plus prononcée au hover = effet de profondeur */
+}
+
+
+/* ================================================
+   5. BOUTONS DE COMPLÉTION
+   Les 5 boutons 0% / 25% / 50% / 75% / 100%
+   dans le formulaire et sur les cartes.
+================================================ */
+
+.completion-choix {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  /*
+    flex-wrap: wrap = si les boutons ne rentrent pas sur une ligne,
+    ils passent automatiquement à la ligne suivante.
+    Par défaut (nowrap) ils se compriment ou débordent.
+  */
+}
+
+.btn-completion {
+  flex: 1;
+  /*
+    Chaque bouton prend une part égale de l'espace disponible.
+    Les 5 boutons font donc exactement la même largeur.
+  */
+
+  padding: 8px 4px;
+  border: 1.5px solid var(--couleur-bordure);
+  border-radius: 6px;
+  background: white;
+  color: var(--couleur-texte-secondaire);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  min-width: 45px;
+  /* Largeur minimale pour rester lisible sur petit écran */
+}
+
+.btn-completion:hover {
+  border-color: var(--couleur-principale);
+  color: var(--couleur-principale);
+  /* Au survol : bordure et texte violets */
+}
+
+.btn-completion.actif {
+  /*
+    Classe ajoutée par JavaScript quand un bouton est sélectionné.
+    .btn-completion.actif = élément qui a LES DEUX classes à la fois.
+    (pas un descendant — pas d'espace entre les deux classes)
+  */
+  background: var(--couleur-principale);
+  border-color: var(--couleur-principale);
+  color: white;
+  /* Bouton sélectionné = fond violet, texte blanc */
+}
+
+
+/* ================================================
+   6. CARTES DE TÂCHES
+   Chaque tâche ajoutée apparaît dans une carte.
+   Ces styles s'appliquent aux éléments créés
+   dynamiquement par JavaScript.
+================================================ */
+
+.carte-tache {
+  background: var(--couleur-carte);
+  border-radius: var(--rayon-bordure);
+  padding: var(--padding-carte);
+  box-shadow: var(--ombre-carte);
+  margin-bottom: 12px;
+  /* Espace entre les cartes */
+
+  border-left: 4px solid var(--couleur-bordure);
+  /*
+    Barre colorée sur le bord gauche de la carte.
+    JavaScript changera cette couleur selon le % de complétion :
+    - Gris (0%) → Rouge → Orange → Vert clair → Vert foncé (100%)
+  */
+
+  transition: var(--transition);
+  animation: apparition 0.3s ease;
+  /*
+    animation: nom durée timing-function
+    Fait apparaître la carte avec l'animation @keyframes "apparition"
+    définie plus bas dans ce fichier.
+  */
+}
+
+@keyframes apparition {
+  /*
+    @keyframes définit une animation CSS personnalisée.
+    "apparition" est le nom qu'on lui donne (arbitraire).
+    from = état de départ, to = état final.
+    Le navigateur anime automatiquement la transition entre les deux.
+  */
+  from {
+    opacity: 0;
+    /* Complètement transparent au départ */
+    transform: translateY(-8px);
+    /* 8px au-dessus de sa position finale */
+  }
+  to {
+    opacity: 1;
+    /* Complètement visible à la fin */
+    transform: translateY(0);
+    /* À sa position normale */
+  }
+}
+
+.carte-tache:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  /* Légère élévation au survol = carte "qui se soulève" */
+}
+
+.carte-tache.terminee {
+  /*
+    Classe ajoutée par JavaScript quand la tâche est à 100%.
+    Ou quand l'utilisateur coche manuellement la tâche.
+  */
+  opacity: 0.6;
+  /* 60% d'opacité = légèrement transparent = "effacé" */
+  border-left-color: var(--couleur-succes);
+  /* Barre verte = tâche terminée */
+}
+
+.carte-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  /*
+    align-items: flex-start = aligne en HAUT.
+    (pas center) car le titre peut être sur plusieurs lignes
+    et le bouton supprimer doit rester en haut à droite.
+  */
+  margin-bottom: 12px;
+}
+
+.carte-titre {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--couleur-texte);
+  flex: 1;
+  /* Prend tout l'espace, pousse le bouton ✕ à droite */
+  margin-right: 12px;
+  /* Espace entre le titre et le bouton ✕ */
+  line-height: 1.4;
+  /* Interligne = 1.4 × la taille de police = lisible si titre long */
+}
+
+.terminee .carte-titre {
+  /*
+    Cible .carte-titre qui est DANS une carte .terminee.
+    Sélecteur descendant avec espace.
+  */
+  text-decoration: line-through;
+  color: var(--couleur-texte-secondaire);
+  /* Texte barré et grisé pour les tâches terminées */
+}
+
+.carte-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--couleur-texte-secondaire);
+  /* Petites infos grises : date, email de rappel */
+}
+
+.btn-supprimer {
+  background: none;
+  border: none;
+  color: var(--couleur-texte-secondaire);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: var(--transition);
+  flex-shrink: 0;
+  /*
+    flex-shrink: 0 = interdit au bouton de rétrécir.
+    Par défaut les éléments flex peuvent se comprimer si l'espace manque.
+    On veut que le ✕ garde toujours sa taille.
+  */
+}
+
+.btn-supprimer:hover {
+  color: var(--couleur-danger);
+  background: #fee2e2;
+  /* Fond rouge clair au survol du bouton supprimer */
+}
+
+
+/* ================================================
+   7. BARRE DE PROGRESSION
+   Affiche le niveau de complétion visuellement.
+================================================ */
+
+.progression-zone {
+  margin-top: 4px;
+}
+
+.progression-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.progression-label {
+  font-size: 12px;
+  color: var(--couleur-texte-secondaire);
+}
+
+.progression-pourcentage {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--couleur-principale);
+  /* Le % affiché — JavaScript met à jour ce texte */
+}
+
+.progression-piste {
+  height: 6px;
+  /*
+    Hauteur fixe de la barre de fond (la "piste" grise).
+    La barre colorée (.progression-barre) se superpose dedans.
+  */
+  background: var(--couleur-bordure);
+  border-radius: 3px;
+  /* Arrondi = extrémités en demi-cercle (hauteur/2 = 3px) */
+  overflow: hidden;
+  /*
+    Cache ce qui dépasse de .progression-piste.
+    Essentiel : sans ça, les coins arrondis de la piste
+    ne "couperaient" pas les coins de la barre intérieure.
+  */
+}
+
+.progression-barre {
+  height: 100%;
+  /* Prend toute la hauteur de .progression-piste (6px) */
+
+  border-radius: 3px;
+  transition: width 0.4s ease, background-color 0.4s ease;
+  /*
+    Anime DEUX propriétés simultanément :
+    - width : la largeur change quand le % change → barre qui grandit
+    - background-color : la couleur change selon le % → rouge→orange→vert
+    0.4s = légèrement plus lent que la transition standard = plus fluide
+  */
+
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  /*
+    Dégradé horizontal (90deg) par défaut.
+    JavaScript changera cette couleur selon le pourcentage.
+  */
+}
+
+.progression-choix {
+  /*
+    Boutons 25/50/75/100% directement sur la carte.
+    Même style que .completion-choix du formulaire.
+  */
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+
+/* ================================================
+   8. RESPONSIVE — ADAPTATION AUX PETITS ÉCRANS
+   @media = règles qui s'appliquent SEULEMENT si
+   la condition est vraie (ici : écran ≤ 500px).
+   Sur iPad → pas d'effet (écran > 500px).
+   Sur iPhone → s'applique.
+================================================ */
+
+@media (max-width: 500px) {
+  /*
+    Tout ce qui est dans ce bloc ne s'applique que
+    si la largeur de l'écran est inférieure ou égale à 500px.
+    C'est le "breakpoint" mobile.
+  */
+
+  .deux-colonnes {
+    flex-direction: column;
+    /*
+      Sur mobile, les deux colonnes (date + email)
+      s'empilent verticalement au lieu d'être côte à côte.
+      Sinon elles seraient trop étroites sur iPhone.
+    */
+  }
+
+  .header {
+    padding: 18px 16px;
+    /* Moins de padding sur petit écran = plus d'espace pour le contenu */
+  }
+
+  .completion-choix {
+    gap: 5px;
+    /* Réduit l'espace entre les boutons de complétion sur mobile */
+  }
+}

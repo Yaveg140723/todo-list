@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<!--
+  DOCTYPE : Déclaration obligatoire en toute première ligne.
+  Elle dit au navigateur : "ce fichier respecte les règles HTML5 modernes".
+  Sans elle, certains navigateurs passent en mode "compatibilité ancienne"
+  et ton CSS peut se comporter bizarrement.
+-->
+
+<html lang="fr">
+<!--
+  <html> : La balise racine qui englobe TOUT le contenu de la page.
+  lang="fr" : Indique la langue au navigateur et aux lecteurs d'écran.
+  Tout ce qui existe dans ta page est enfant de cette balise.
+-->
+
+  <head>
+  <!--
+    <head> : Zone d'en-tête invisible pour l'utilisateur.
+    Tout ce qu'on met ici configure la page sans l'afficher.
+    C'est ici qu'on charge les ressources externes et qu'on
+    donne des infos au navigateur sur la page.
+  -->
+
+    <meta charset="UTF-8" />
+    <!--
+      charset="UTF-8" : Définit l'encodage des caractères.
+      UTF-8 supporte tous les caractères spéciaux : é, è, ê, ç, €, 😊...
+      Sans ça, tes accents s'affichent en caractères bizarres.
+    -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      viewport : Essentiel pour que l'app s'affiche correctement sur iPad et mobile.
+      - width=device-width : la page prend la largeur de l'écran (pas 980px comme avant)
+      - initial-scale=1.0 : pas de zoom automatique au chargement
+      Sans cette ligne, ton app apparaîtrait toute petite sur iPad.
+    -->
+
+    <title>TaskFlow — Gestionnaire de tâches</title>
+    <!--
+      <title> : Le texte affiché dans l'onglet du navigateur.
+      C'est aussi le titre utilisé par Google si tu publies la page.
+    -->
+
+    <!-- ============================================
+         RESSOURCES CSS
+         Chargées dans le <head> pour que les styles
+         soient prêts AVANT que le contenu s'affiche.
+         L'utilisateur ne verra jamais la page "sans style".
+    ============================================ -->
+
+    <link rel="stylesheet" href="style.css" />
+    <!--
+      Branche TON fichier style.css.
+      href="style.css" : chemin relatif — le fichier est dans le même dossier.
+      rel="stylesheet" : précise que c'est une feuille de style (pas un autre type de lien).
+    -->
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!--
+      FontAwesome : bibliothèque d'icônes hébergée sur internet (CDN).
+      CDN = Content Delivery Network = serveur mondial ultra rapide.
+      Grâce à cette ligne tu peux utiliser des milliers d'icônes
+      simplement avec une classe CSS, ex: <i class="fa-solid fa-plus"></i>
+      ".min.css" = version "minifiée" (compressée, plus rapide à charger).
+    -->
+
+    <!-- ============================================
+         RESSOURCE JAVASCRIPT EXTERNE
+         EmailJS : service gratuit pour envoyer des emails
+         directement depuis le navigateur, SANS serveur.
+         On le charge dans le <head> car le script.js en a besoin
+         et doit le trouver déjà chargé.
+    ============================================ -->
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+    </script>
+
+  </head>
+
+  <body>
+  <!--
+    <body> : Tout ce qui est visible à l'écran vit ici.
+    Le navigateur affiche le body de haut en bas, dans l'ordre du code.
+  -->
+
+    <!-- ============================================
+         CONTENEUR PRINCIPAL DE L'APPLICATION
+         Cette <div> est la boîte qui contient TOUTE l'app.
+         En CSS, on lui donne une largeur max et on la centre.
+         Modifier cette div affecte la mise en page globale.
+    ============================================ -->
+    <div class="app">
+
+      <!-- ==========================================
+           HEADER — EN-TÊTE DE L'APPLICATION
+           Contient le logo/titre et le compteur de tâches.
+           Le compteur sera mis à jour automatiquement par JavaScript.
+      ========================================== -->
+      <header class="header">
+        <div class="header-content">
+
+          <h1>
+            <i class="fa-solid fa-check-double"></i>
+            <!--
+              <i class="fa-..."> : balise pour les icônes FontAwesome.
+              "fa-solid" = style plein (vs "fa-regular" = contour)
+              "fa-check-double" = nom de l'icône ✔✔
+              Tu peux chercher d'autres icônes sur fontawesome.com/icons
+            -->
+            TaskFlow
+          </h1>
+
+          <span class="compteur" id="compteur">0 tâche</span>
+          <!--
+            id="compteur" : JavaScript va cibler cet élément précis
+            pour mettre à jour le nombre affiché automatiquement.
+            Ne renomme pas cet id sans changer aussi script.js.
+          -->
+
+        </div>
+      </header>
+
+      <!-- ==========================================
+           ZONE PRINCIPALE — FORMULAIRE + LISTE
+      ========================================== -->
+      <main class="main">
+      <!--
+        <main> : balise sémantique HTML5.
+        "Sémantique" = la balise a un sens, pas juste une boîte.
+        <main> signifie "contenu principal de la page".
+        Utile pour l'accessibilité et le référencement Google.
+      -->
+
+        <!-- ========================================
+             FORMULAIRE D'AJOUT DE TÂCHE
+             Attention : ce n'est PAS un vrai <form> HTML.
+             On utilise une <div> pour garder le contrôle total
+             et éviter le rechargement de page qu'un <form>
+             provoquerait par défaut.
+        ======================================== -->
+        <div class="formulaire">
+
+          <!-- Ligne 1 : Nom de la tâche -->
+          <div class="form-ligne">
+            <input
+              type="text"
+              id="input-tache"
+              placeholder="Nom de la tâche..."
+            />
+            <!--
+              id="input-tache" : JavaScript lit la valeur tapée ici
+              avec : document.getElementById("input-tache").value
+              placeholder : texte grisé d'aide, disparaît quand on tape.
+            -->
+          </div>
+
+          <!-- Ligne 2 : Date/heure + Email (deux colonnes côte à côte) -->
+          <div class="form-ligne deux-colonnes">
+          <!--
+            "deux-colonnes" : classe CSS qui active un affichage
+            côte à côte via Flexbox. Sur petit écran (iPhone),
+            le CSS les empilera automatiquement en colonne.
+          -->
+
+            <!-- Colonne gauche : sélecteur de date et heure -->
+            <div class="form-groupe">
+              <label>
+                <i class="fa-regular fa-calendar"></i> Date & heure
+              </label>
+              <!--
+                <label> : texte descriptif associé à l'input.
+                Bonne pratique : toujours accompagner un input d'un label.
+                Aide les lecteurs d'écran et améliore l'accessibilité.
+              -->
+              <input
+                type="datetime-local"
+                id="input-date"
+              />
+              <!--
+                type="datetime-local" : type d'input spécial.
+                Le navigateur affiche automatiquement un sélecteur
+                de date ET d'heure natif (celui du système).
+                Sur iPad, ça ouvre la roue de sélection Apple.
+                La valeur retournée ressemble à : "2024-03-15T14:30"
+              -->
+            </div>
+
+            <!-- Colonne droite : adresse email pour le rappel -->
+            <div class="form-groupe">
+              <label>
+                <i class="fa-regular fa-envelope"></i> Email rappel
+              </label>
+              <input
+                type="email"
+                id="input-email"
+                placeholder="ton@email.com"
+              />
+              <!--
+                type="email" : le navigateur valide automatiquement
+                le format (vérifie qu'il y a un @ et un domaine).
+                Sur iPad, le clavier affiche automatiquement le @.
+              -->
+            </div>
+
+          </div>
+
+          <!-- Ligne 3 : Sélection du niveau de complétion initial -->
+          <div class="form-ligne">
+            <label>
+              <i class="fa-solid fa-battery-half"></i> Complétion initiale
+            </label>
+
+            <div class="completion-choix">
+            <!--
+              Groupe de 5 boutons pour choisir 0/25/50/75/100%.
+              JavaScript détecte lequel est cliqué grâce à data-valeur.
+            -->
+
+              <button class="btn-completion" data-valeur="0">0%</button>
+              <button class="btn-completion" data-valeur="25">25%</button>
+              <button class="btn-completion" data-valeur="50">50%</button>
+              <button class="btn-completion" data-valeur="75">75%</button>
+              <button class="btn-completion" data-valeur="100">100%</button>
+              <!--
+                data-valeur="25" : attribut personnalisé HTML (data-*).
+                Tu peux inventer n'importe quel nom après "data-".
+                En JavaScript, on le lit avec : bouton.dataset.valeur
+                → retourne la chaîne "25" (toujours du texte)
+                → on convertit en nombre avec : Number(bouton.dataset.valeur)
+              -->
+
+            </div>
+          </div>
+
+          <!-- Bouton principal d'ajout -->
+          <button class="btn-ajouter" id="btn-ajouter">
+            <i class="fa-solid fa-plus"></i> Ajouter la tâche
+          </button>
+          <!--
+            id="btn-ajouter" : JavaScript écoute les clics sur ce bouton
+            avec : document.getElementById("btn-ajouter").addEventListener(...)
+            Ne renomme pas cet id sans changer aussi script.js.
+          -->
+
+        </div>
+        <!-- Fin du formulaire -->
+
+        <!-- ========================================
+             LISTE DES TÂCHES
+             Cette div est VIDE au départ.
+             JavaScript y injecte dynamiquement une "carte"
+             à chaque fois qu'on ajoute une tâche.
+             Ne mets rien dedans manuellement.
+        ======================================== -->
+        <div id="liste-taches"></div>
+
+      </main>
+
+    </div>
+    <!-- Fin de .app -->
+
+    <!-- ============================================
+         SCRIPT JAVASCRIPT — TOUT EN BAS DU BODY
+         Règle d'or : le JS se charge EN DERNIER.
+         Ainsi tous les éléments HTML existent déjà
+         quand JavaScript cherche à les manipuler.
+         Si on le mettait dans le <head>, getElementById()
+         retournerait null car les éléments n'existent pas encore.
+    ============================================ -->
+    <script src="script.js"></script>
+
+  </body>
+</html>
